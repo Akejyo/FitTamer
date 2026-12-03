@@ -314,9 +314,11 @@ function ProfileButton() {
         accessibilityRole="button"
         accessibilityLabel="Open profile"
         onPress={() => setOpen(true)}
-        style={s.avatar}
+        style={s.touchTarget}
       >
-        <Text style={{ fontSize: 20 }}>{state.avatar}</Text>
+        <View style={s.avatar}>
+          <Text style={{ fontSize: 20 }}>{state.avatar}</Text>
+        </View>
       </Pressable>
       <Sheet
         visible={open}
@@ -527,16 +529,20 @@ export function Screen({
                 accessibilityRole="button"
                 accessibilityLabel="Friends"
                 onPress={() => router.push("/friends")}
-                style={[
-                  s.avatar,
-                  path === "/friends" && { backgroundColor: c.orangeLight },
-                ]}
+                style={s.touchTarget}
               >
-                <SymbolView
-                  name={{ ios: "person.2.fill", android: "people", web: "people" }}
-                  size={20}
-                  tintColor={c.ink}
-                />
+                <View
+                  style={[
+                    s.avatar,
+                    path === "/friends" && { backgroundColor: c.orangeLight },
+                  ]}
+                >
+                  <SymbolView
+                    name={{ ios: "person.2.fill", android: "people", web: "people" }}
+                    size={20}
+                    tintColor={c.ink}
+                  />
+                </View>
               </Pressable>
               <ProfileButton />
             </View>
@@ -621,6 +627,13 @@ export const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
+  },
+  // 48x48 tap area (Material minimum) around the 38px visible circle
+  touchTarget: {
+    width: 48,
+    height: 48,
+    alignItems: "center",
+    justifyContent: "center",
   },
   avatar: {
     width: 38,
