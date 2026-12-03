@@ -33,7 +33,7 @@ export default function Pets() {
     <Screen>
       <Row>
         <Title>Your collection</Title>
-        <Badge tone="purple">{state.unlocked.length} / 100 DISCOVERED</Badge>
+        <Badge tone="purple">{state.unlocked.length} / {pets.length} DISCOVERED</Badge>
       </Row>
       <Card tint={c.tint}>
         <Row>
@@ -88,7 +88,7 @@ export default function Pets() {
         showsHorizontalScrollIndicator={false}
         scrollEnabled={false}
         numColumns={3}
-        data={Array.from({ length: 12 }, (_, i) => i)}
+        data={pets.map((_, i) => i)}
         keyExtractor={(i) => String(i)}
         columnWrapperStyle={{ gap: 12 }}
         contentContainerStyle={{ gap: 12 }}

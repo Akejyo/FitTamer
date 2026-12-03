@@ -15,7 +15,7 @@ import {
   c,
 } from "@/components/demo/ui";
 import { FriendPicker } from "@/components/demo/friend-picker";
-import { partyMinutes, useDemo } from "@/state/demo";
+import { partyMinutes, useDemo, weekLabel } from "@/state/demo";
 export default function Party() {
   const { state, dispatch } = useDemo();
   const [create, setCreate] = useState(false);
@@ -38,7 +38,7 @@ export default function Party() {
                 <Title>{state.party.name}</Title>
                 <Copy muted>You + {state.party.members.length} friends</Copy>
               </View>
-              <Badge>LV {state.evolved ? 2 : 1}</Badge>
+              <Badge>LV {state.partyLevel}</Badge>
             </Row>
             <Text
               style={{ textAlign: "center", fontSize: 90, paddingVertical: 10 }}
@@ -56,8 +56,9 @@ export default function Party() {
               <>
                 <Progress
                   value={Math.min(100, (total / state.goal) * 100)}
-                  label={`${total} / ${state.goal} shared minutes`}
+                  label={`${total} / ${state.goal} ${state.goalActivity.toLowerCase()} minutes`}
                 />
+                <Copy muted>{weekLabel(state.weekStart)}</Copy>
                 <Go label="Weekly goal & progress →" href="/goal" />
               </>
             ) : (
@@ -188,11 +189,13 @@ export default function Party() {
       <FriendPicker
         visible={picker}
         selected={members}
-        onChange={setMembers}
+        onConfirm={(names) => {
+          if (state.party) dispatch({ type: "members", members: names });
+          else setMembers(names);
+        }}
         onClose={() => {
           setPicker(false);
-          if (state.party) dispatch({ type: "members", members });
-          else setCreate(true);
+          if (!state.party) setCreate(true);
         }}
       />
       <Sheet

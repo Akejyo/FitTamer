@@ -1,0 +1,45 @@
+FitTamer — Revised designs for H7–Other
+
+H7-1 — Recharge disappears while energy is still partial
+Revised design: Home always offers Recharge, including at 55% energy and while a hunt is active. The hunt entry remains available alongside it.
+Rationale: A contextual reminder no longer controls access to the movement task. Users can start another break without first making the pet sleepy.
+After evidence: H7-1_01_recharge_at_55_percent.png
+Verification: Complete the hunt, return Home at 55% energy, open Recharge and start an activity.
+
+H7-2 — Goal editing permits only coarse fixed amounts
+Revised design: Enter any whole-minute target from 30 to 300. Minus and plus adjust by five minutes and stop at the limits. Invalid input shows the allowed range and disables Save; the state reducer also rejects invalid amounts.
+Rationale: A party can choose an achievable target such as 45 minutes without repeated coarse adjustments. Validation makes the allowed range clear.
+After evidence: H7-2_01_custom_45_minutes.png; H7-2_02_invalid_target.png; H7-2_03_phone_width.png
+Verification: Save 45, adjust to 50 and back to 45, reject 29, and check the 30/300 bounds. Check layout at 390 and 320 CSS-pixel widths.
+
+H8-1 — Developer controls compete with the real task
+Revised design: Recharge's timer shortcut and Weekly Goal's simulated contribution controls are inside a separate Demo tools section, collapsed by default. Pause, reward collection and Choose another activity remain in the normal task flow. Expanded shortcuts explain what is simulated.
+Rationale: People see task-relevant actions first. Presentation shortcuts remain available when deliberately requested.
+After evidence: H8-1_01_goal_tools_collapsed.png; H8-1_02_recharge_tools_collapsed.png; H8-1_03_recharge_tools_expanded.png
+Verification: Confirm shortcut buttons are absent while collapsed; expand, skip the timer and collect the reward successfully.
+
+H9 — Help users recognize, diagnose, and recover from errors
+Original evaluation: no issue.
+Revision: No original violation was reported. The new goal input additionally explains invalid values and preserves the last saved target until a valid value is committed.
+Evidence: H7-2_02_invalid_target.png demonstrates this additional validation; it is not presented as a previously identified H9 violation.
+
+H10-1 — No in-app explanation of the progress rules
+Revised design: Add How this demo works from Home and Profile Settings. Three short sections explain local saving, movement and rewards, simulated hunts and friends, eligible goal activity, and the Monday reset. The help page uses the existing Back navigation.
+Rationale: People can look up unfamiliar progress rules without leaving the app or adding explanatory paragraphs to each task screen.
+After evidence: H10-1_01_help_entry.png; H10-1_02_help.png; H10-1_03_settings_help_entry.png
+Verification: Follow both Home and Settings entries to the help page.
+
+Other
+Original evaluation: no issue.
+Revision: No distinct violation outside the ten Nielsen categories was identified, so no artificial fix or before/after comparison is claimed.
+
+After screenshots for H1–H3
+The after_screenshots folder also contains evidence for all seven previously revised H1–H3 findings: local persistence across reload, dated weekly goals and recap, accurately labelled Close profile, activity-specific contributions without preference changes, an honest three-pet collection total, invitation drafts discarded on cancellation, and active hunts preserved across navigation.
+
+Evidence method and limits
+23 original PNG captures from the running Expo production web build using an isolated headless Microsoft Edge/Playwright session. Primary viewport: 520 × 1250 CSS pixels at 2× density; one additional image uses 390 × 1200. File names correspond to the original evaluation issue IDs. manifest.json records the purpose and viewport of each image.
+The screenshots exclude the OS cursor; inputs were blurred and carets hidden during capture. They have no generated UI, AI retouching, or synthetic replacement of screen content. Each image was captured after the visual frame settled. The original Before report and images were retained.
+These are mobile-width web screenshots, not native iPhone or Android device screenshots. Native bundles were build-checked; no native device execution is claimed.
+
+Validation
+Lint and TypeScript checks; 14 reducer/storage tests; successful iOS, Android and Web exports; browser assertions for input boundaries, cancellation, navigation persistence, saved rewards after reload, shortcut visibility, reward collection and help navigation. No uncaught page errors occurred during the completed capture run.

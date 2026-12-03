@@ -1,0 +1,242 @@
+{
+  "capturedAt": "2026-12-03T21:26:28.370Z",
+  "renderer": "Expo web in isolated headless Microsoft Edge",
+  "cursorHandling": "Direct Playwright screenshots exclude the OS pointer; caret hidden and inputs blurred. No AI edits.",
+  "noIssue": {
+    "H9": "No original issue; goal validation additionally checked in H7-2_02.",
+    "Other": "No distinct issue outside Nielsen categories; no fabricated before/after violation."
+  },
+  "screenshots": [
+    {
+      "file": "H2-3_01_collection.png",
+      "issue": "H2-3",
+      "description": "The counter and grid both use the three pets supported by this demo.",
+      "url": "http://localhost:8084/pets",
+      "viewport": {
+        "width": 520,
+        "height": 1250
+      }
+    },
+    {
+      "file": "H1-2_01_week_dates.png",
+      "issue": "H1-2",
+      "description": "Weekly goal shows its date range, Monday reset, and eligible movement.",
+      "url": "http://localhost:8084/goal",
+      "viewport": {
+        "width": 520,
+        "height": 1250
+      }
+    },
+    {
+      "file": "H1-2_02_recap_period.png",
+      "issue": "H1-2",
+      "description": "Recap identifies the same week and activity.",
+      "url": "http://localhost:8084/goal",
+      "viewport": {
+        "width": 520,
+        "height": 1250
+      }
+    },
+    {
+      "file": "H7-2_01_custom_45_minutes.png",
+      "issue": "H7-2",
+      "description": "A directly entered 45-minute target saves and updates shared progress.",
+      "url": "http://localhost:8084/goal",
+      "viewport": {
+        "width": 520,
+        "height": 1250
+      }
+    },
+    {
+      "file": "H7-2_02_invalid_target.png",
+      "issue": "H7-2 / H9",
+      "description": "Invalid input explains the 30–300 whole-minute limit and prevents saving.",
+      "url": "http://localhost:8084/goal",
+      "viewport": {
+        "width": 520,
+        "height": 1250
+      }
+    },
+    {
+      "file": "H2-2_01_activity_filter.png",
+      "issue": "H2-2",
+      "description": "A Stretching goal excludes Ben’s Walking contribution without rewriting its activity.",
+      "url": "http://localhost:8084/goal",
+      "viewport": {
+        "width": 520,
+        "height": 1250
+      }
+    },
+    {
+      "file": "H8-1_01_goal_tools_collapsed.png",
+      "issue": "H8-1",
+      "description": "Goal demo shortcuts are collapsed by default.",
+      "url": "http://localhost:8084/goal",
+      "viewport": {
+        "width": 520,
+        "height": 1250
+      }
+    },
+    {
+      "file": "H7-2_03_phone_width.png",
+      "issue": "H7-2",
+      "description": "Custom target controls fit a 390 CSS-pixel phone width. Web renderer, not a native iPhone capture.",
+      "url": "http://localhost:8084/goal",
+      "viewport": {
+        "width": 390,
+        "height": 1200
+      }
+    },
+    {
+      "file": "H2-2_02_profile_preference.png",
+      "issue": "H2-2",
+      "description": "Profile retains Walking as the preference after a Stretching goal is saved.",
+      "url": "http://localhost:8084/goal",
+      "viewport": {
+        "width": 520,
+        "height": 1250
+      }
+    },
+    {
+      "file": "H2-1_01_close_profile.png",
+      "issue": "H2-1",
+      "description": "The former Sign out action is accurately labelled Close profile.",
+      "url": "http://localhost:8084/goal",
+      "viewport": {
+        "width": 520,
+        "height": 1250
+      }
+    },
+    {
+      "file": "H2-1_02_reopened_profile.png",
+      "issue": "H2-1",
+      "description": "Reopening the profile is consistent with closing it, with no false sign-out promise.",
+      "url": "http://localhost:8084/goal",
+      "viewport": {
+        "width": 520,
+        "height": 1250
+      }
+    },
+    {
+      "file": "H3-1_01_unconfirmed_draft.png",
+      "issue": "H3-1",
+      "description": "Ben is selected in a draft; Invite is the explicit confirmation step.",
+      "url": "http://localhost:8084/hunt",
+      "viewport": {
+        "width": 520,
+        "height": 1250
+      }
+    },
+    {
+      "file": "H3-1_02_cancel_discards.png",
+      "issue": "H3-1",
+      "description": "Closing with X discards the draft: no cheerer was added.",
+      "url": "http://localhost:8084/hunt",
+      "viewport": {
+        "width": 520,
+        "height": 1250
+      }
+    },
+    {
+      "file": "H3-2_01_active_hunt.png",
+      "issue": "H3-2",
+      "description": "The hunt has 33% progress and a confirmed Ben invitation.",
+      "url": "http://localhost:8084/hunt",
+      "viewport": {
+        "width": 520,
+        "height": 1250
+      }
+    },
+    {
+      "file": "H3-2_02_after_navigation.png",
+      "issue": "H3-2",
+      "description": "Returning through Home restores progress and the confirmed invitation.",
+      "url": "http://localhost:8084/hunt",
+      "viewport": {
+        "width": 520,
+        "height": 1250
+      }
+    },
+    {
+      "file": "H1-1_01_saved_progress.png",
+      "issue": "H1-1",
+      "description": "Completed hunt: 180 XP, 55% energy, one egg, and an existing party.",
+      "url": "http://localhost:8084/",
+      "viewport": {
+        "width": 520,
+        "height": 1250
+      }
+    },
+    {
+      "file": "H1-1_02_after_reload.png",
+      "issue": "H1-1",
+      "description": "Reload restores the exact saved rewards, party, preference and goal.",
+      "url": "http://localhost:8084/",
+      "viewport": {
+        "width": 520,
+        "height": 1250
+      }
+    },
+    {
+      "file": "H7-1_01_recharge_at_55_percent.png",
+      "issue": "H7-1",
+      "description": "Recharge remains available with 55% companion energy.",
+      "url": "http://localhost:8084/",
+      "viewport": {
+        "width": 520,
+        "height": 1250
+      }
+    },
+    {
+      "file": "H8-1_02_recharge_tools_collapsed.png",
+      "issue": "H8-1",
+      "description": "Only task controls appear in the main stack; Demo tools is collapsed.",
+      "url": "http://localhost:8084/recharge",
+      "viewport": {
+        "width": 520,
+        "height": 1250
+      }
+    },
+    {
+      "file": "H8-1_03_recharge_tools_expanded.png",
+      "issue": "H8-1",
+      "description": "Demo-only skip control appears inside an explicitly expanded section.",
+      "url": "http://localhost:8084/recharge",
+      "viewport": {
+        "width": 520,
+        "height": 1250
+      }
+    },
+    {
+      "file": "H10-1_01_help_entry.png",
+      "issue": "H10-1",
+      "description": "A concise How this demo works entry is available from Home.",
+      "url": "http://localhost:8084/",
+      "viewport": {
+        "width": 520,
+        "height": 1250
+      }
+    },
+    {
+      "file": "H10-1_02_help.png",
+      "issue": "H10-1",
+      "description": "In-app help explains local saving, simulation, rewards and weekly reset rules.",
+      "url": "http://localhost:8084/help",
+      "viewport": {
+        "width": 520,
+        "height": 1250
+      }
+    },
+    {
+      "file": "H10-1_03_settings_help_entry.png",
+      "issue": "H10-1",
+      "description": "Profile Settings provides the same help destination.",
+      "url": "http://localhost:8084/help",
+      "viewport": {
+        "width": 520,
+        "height": 1250
+      }
+    }
+  ],
+  "uncaughtPageErrors": []
+}

@@ -49,9 +49,8 @@ export default function Home() {
         />
         {state.mood === "Hiding" ? (
           <Go label={`Find ${pet.name} →`} href="/hunt" />
-        ) : state.energy < 50 ? (
-          <Go label="ϟ Recharge" href="/recharge" />
         ) : null}
+        <Go label="ϟ Recharge" href="/recharge" />
       </Card>
       {state.eggs > 0 && (
         <Card tint={c.peach}>
@@ -85,6 +84,7 @@ export default function Home() {
           />
         </View>
       </Row>
+      <Go label="How this demo works" href="/help" secondary />
       <Button
         label="Demo controls"
         secondary

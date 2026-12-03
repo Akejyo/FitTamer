@@ -1,23 +1,26 @@
 import { useState } from "react";
 import { Text } from "react-native";
-import { useDemo } from "@/state/demo";
+import { useDemo, type HuntMode } from "@/state/demo";
 import { Button, Copy, Field, Row, Sheet } from "./ui";
-export function FriendPicker({
+function FriendPickerContent({
   visible,
   onClose,
   selected,
-  onChange,
+  onConfirm,
+  initialMode = "Join hunt",
   hunt = false,
 }: {
   visible: boolean;
   onClose: () => void;
   selected: string[];
-  onChange: (names: string[]) => void;
+  onConfirm: (names: string[], mode: HuntMode) => void;
+  initialMode?: HuntMode;
   hunt?: boolean;
 }) {
   const { state } = useDemo();
   const [query, setQuery] = useState("");
-  const [mode, setMode] = useState("Join hunt");
+  const [mode, setMode] = useState<HuntMode>(initialMode);
+  const [draft, setDraft] = useState(selected);
   const filtered = state.friends.filter((f) =>
     f.name.toLowerCase().includes(query.toLowerCase()),
   );
@@ -34,7 +37,7 @@ export function FriendPicker({
       />
       {hunt && (
         <Row>
-          {["Join hunt", "Watch & cheer"].map((m) => (
+          {(["Join hunt", "Watch & cheer"] as const).map((m) => (
             <Button
               key={m}
               label={`${mode === m ? "✓ " : ""}${m}`}
@@ -50,12 +53,12 @@ export function FriendPicker({
           <Copy>{f.name}</Copy>
           <Button
             secondary
-            label={selected.includes(f.name) ? "✓ Added" : "+ Add"}
+            label={draft.includes(f.name) ? "✓ Added" : "+ Add"}
             onPress={() =>
-              onChange(
-                selected.includes(f.name)
-                  ? selected.filter((n) => n !== f.name)
-                  : [...selected, f.name],
+              setDraft(
+                draft.includes(f.name)
+                  ? draft.filter((n) => n !== f.name)
+                  : [...draft, f.name],
               )
             }
           />
@@ -65,9 +68,14 @@ export function FriendPicker({
         <Copy>No friends found.</Copy>
       )}
       <Button
-        label={hunt ? `Invite (${selected.length})` : "Done"}
-        onPress={onClose}
+        label={hunt ? `Invite (${draft.length})` : "Done"}
+        disabled={hunt && draft.length === 0}
+        onPress={() => { onConfirm(draft, mode); onClose(); }}
       />
     </Sheet>
   );
+}
+
+export function FriendPicker(props: Parameters<typeof FriendPickerContent>[0]) {
+  return props.visible ? <FriendPickerContent {...props} /> : null;
 }
