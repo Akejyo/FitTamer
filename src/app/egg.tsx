@@ -29,7 +29,8 @@ export default function Egg() {
           </>
         ) : !next ? (
           <>
-            <Title>Collection complete</Title>
+            <Title>All {pets.length} demo pets collected</Title>
+            {state.eggs > 0 && <Copy>{state.eggs} eggs saved for future pets.</Copy>}
             <Button
               label="View collection"
               onPress={() => router.replace("/pets")}

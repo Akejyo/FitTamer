@@ -376,7 +376,7 @@ function ProfileButton() {
               }}
               onPress={() => openSettings()}
             />
-            <Button label="Sign out" secondary onPress={close} />
+            <Button label="Close profile" secondary onPress={close} />
           </>
         ) : (
           <>
@@ -502,6 +502,7 @@ export function Screen({
   back?: boolean;
 }) {
   const path = usePathname();
+  const { saveError, retrySave } = useDemo();
   return (
     <SafeAreaView style={s.safe}>
       <View style={s.shell}>
@@ -552,6 +553,7 @@ export function Screen({
               }
             />
           )}
+          {saveError && <View style={{ gap: 8 }}><Copy>Progress isn’t saved. Keep this app open and retry.</Copy><Button label="Retry saving" secondary onPress={retrySave} /></View>}
           {children}
         </ScrollView>
         <View style={s.nav}>

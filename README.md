@@ -1,6 +1,6 @@
 # FitTamer
 
-An Expo SDK 58 / React Native prototype where small movement breaks help a virtual pet grow. The demo implements the team’s prototype flows with shared in-memory state and an English mobile interface.
+An Expo SDK 58 / React Native prototype where small movement breaks help a virtual pet grow. The demo implements the team’s prototype flows with shared state saved on this device and an English mobile interface.
 
 ## Run
 
@@ -20,23 +20,28 @@ Then use Expo’s terminal options for your device. The existing project uses SD
 ## Presentation walkthrough
 
 1. **Recharge:** Home starts with a sleepy Panda. Choose Recharge, select an activity, pause/resume the one-minute guide or use **Demo: skip timer**, then collect rewards. Home’s mood, energy, and XP update. Panda’s favorite planks grant bonus XP.
-2. **Pet hunt:** Start a hunt, invite demo friends to join or watch, and use **Demo: keep walking** three times. The hint changes from cold to hot. Catch the pet, review rewards, and optionally open the share action. A hunt grants rewards once per session.
-3. **Collection:** Finish a quest or hunt to earn an egg. Hatch and claim it, then view and select the new companion in Pets. Three companions are included; other collection slots are placeholders.
-4. **Party:** Create a named party, choose a logo, add friends, and hatch the shared egg. Open Weekly Goal, choose a movement type and 30–300 shared minutes, and save. Demo time controls advance contributions. Complete the goal and evolve Ember from the recap to collect the one-time XP reward.
+2. **Pet hunt:** Start a hunt, invite demo friends to join or watch, and use **Demo: keep walking** three times. The hint changes from cold to hot. Catch the pet, review rewards, and optionally open the share action. A hunt grants rewards once per saved demo.
+3. **Collection:** Finish a quest or hunt to earn an egg. Hatch and claim it, then view and select the new companion in Pets. Three companions are included, and the collection counter and grid show that actual total.
+4. **Party:** Create a named party, choose a logo, add friends, and hatch the shared egg. Open Weekly Goal, choose a movement type and 30–300 shared minutes, and save. Demo time controls advance contributions. Complete the goal and evolve Ember from the recap to collect that week’s one-time XP reward.
 5. **Reset:** Home → Demo controls → Reset all demo progress. You can also switch the Home pet between sleepy, happy, and hiding states.
 
 ## Pages and code
 
 - `src/app/`: Home, Recharge, Quests, Hunt, Pets, Egg, Party, Weekly Goal. The old `/explore` URL redirects to Quests.
 - `src/components/demo/`: shared mobile layout, cards, buttons, progress bars, sheets, friend picker, and illustrated campus map.
-- `src/state/demo.tsx`: session state and reward transitions shared across routes.
+- `src/state/model.ts`: reward transitions, weekly accounting, and saved-state validation.
+- `src/state/demo.tsx`: shared state, hydration, and serialized AsyncStorage writes.
 - `scripts/test-demo.cjs`: reward, collection, and party progression checks.
 
 ## Demo boundaries
 
 Movement, location, quest completion, friends, invites, and cheers are simulated and labeled in the interface. The map is an illustration, not a GPS map. Native sharing opens the system share sheet; web provides a copyable summary. No invitations or messages are sent automatically.
 
-Progress lasts for the current app session; reload/restart resets it. Daily activity and quest rerolls are enforced within that session. The demo has no authentication, backend, health sensor integration, background tracking, or persistent storage. Party contributions from friends are sample records. New party membership and goals operate locally.
+Progress and active hunts are saved locally with AsyncStorage on iOS, Android, and web. Refresh/restart restores them; browser site data clearing or uninstalling the app removes local data. Storage errors show Retry instead of silently replacing saved progress. The demo has no authentication, backend, health sensor integration, or background tracking. Profile uses Close profile rather than an unsupported Sign out.
+
+Weekly goals run Monday through Sunday in the device’s local timezone. Only the selected movement type counts, including earlier minutes in the same week. Changing a goal does not change personal preferences or recorded movement. Weekly totals and the weekly reward eligibility reset on Monday; cumulative XP, pets, party level, and earned rewards remain. Friend contributions are demo samples for the initial week and reset to zero in later weeks. The collection contains three demo pets.
+
+Friend picker selections and hunt modes are drafts until Invite/Done is pressed. Closing with X discards edits. Hunt progress and confirmed invitations survive navigation and restart; End hunt explicitly abandons them. Daily reroll use is saved across restart.
 
 ## Validation
 

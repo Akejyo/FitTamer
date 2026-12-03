@@ -18,16 +18,14 @@ import { FriendPicker } from "@/components/demo/friend-picker";
 import { pets, useDemo } from "@/state/demo";
 export default function Hunt() {
   const { state, dispatch } = useDemo();
-  const [step, setStep] = useState(0);
-  const [started, setStarted] = useState(false);
+  const { step, started, invited, mode } = state.hunt;
   const [invite, setInvite] = useState(false);
-  const [invited, setInvited] = useState<string[]>([]);
   const [summary, setSummary] = useState(false);
   const [found, setFound] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [shareNote, setShareNote] = useState("");
   const [abandon, setAbandon] = useState(false);
-  const pet = pets.find((p) => p.id === state.activePet)!;
+  const pet = pets.find((p) => p.id === (started || state.completed.includes("hunt") ? state.hunt.petId : state.activePet))!;
   const complete = state.completed.includes("hunt");
   const message = `I found ${pet.name} near the coffee cart in FitTamer! +60 XP and a mystery egg. A little move, a big adventure. (Demo hunt)`;
   async function share() {
@@ -65,6 +63,7 @@ export default function Hunt() {
       />
       {invited.length > 0 && (
         <Card tint={c.lime}>
+          <Copy muted>{invited.join(", ")} · {mode === "Join hunt" ? "Joining your hunt" : "Watching & cheering"} (demo)</Copy>
           <Copy>💬 {invited[0]}: “You’ve got this! Keep exploring!”</Copy>
         </Card>
       )}
@@ -87,15 +86,14 @@ export default function Hunt() {
           <Button
             label="Start hunt →"
             onPress={() => {
-              setStarted(true);
-              dispatch({ type: "mood", mood: "Hiding" });
+              dispatch({ type: "huntStart" });
             }}
           />
         ) : step < 3 ? (
           <Button
             label="Demo: keep walking →"
             onPress={() => {
-              setStep((v) => v + 1);
+              dispatch({ type: "huntStep" });
               if (step === 2) setFound(true);
             }}
           />
@@ -114,7 +112,8 @@ export default function Hunt() {
         visible={invite}
         onClose={() => setInvite(false)}
         selected={invited}
-        onChange={setInvited}
+        initialMode={mode}
+        onConfirm={(members, mode) => dispatch({ type: "huntInvite", members, mode })}
         hunt
       />
       <Sheet
@@ -174,7 +173,7 @@ export default function Hunt() {
         <Button
           label="Back home"
           onPress={() => {
-            dispatch({ type: "mood", mood: "Happy" });
+            dispatch({ type: "huntEnd" });
             router.replace("/");
           }}
         />

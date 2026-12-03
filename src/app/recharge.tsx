@@ -80,6 +80,7 @@ export default function Recharge() {
     if (!activity || done || remaining > 0) return;
     dispatch({
       type: "recharge",
+      activity: activity.name === "A little room walk" ? "Walking" : ["Standing stretch", "Seated arm circles"].includes(activity.name) ? "Stretching" : "Other",
       energy: activity.energy,
       xp: rewardXP,
       minutes: 1,
