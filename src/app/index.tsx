@@ -15,14 +15,44 @@ import {
   moodTone,
   s,
 } from "@/components/demo/ui";
-import { pets, useDemo } from "@/state/demo";
+import { pets, useDemo, type State } from "@/state/demo";
 
 export default function Home() {
   const { state, dispatch } = useDemo();
   const [settings, setSettings] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
+  // Snapshot taken just before a reset so it can be undone
+  const [undoState, setUndoState] = useState<State | null>(null);
+  const closeSettings = () => {
+    setSettings(false);
+    setConfirmReset(false);
+  };
   const pet = pets.find((p) => p.id === state.activePet)!;
   return (
     <Screen>
+      {undoState && (
+        <Card tint={c.tint}>
+          <Copy>Demo progress was reset.</Copy>
+          <Row>
+            <View style={{ flex: 1 }}>
+              <Button
+                label="Undo reset"
+                onPress={() => {
+                  dispatch({ type: "hydrate", state: undoState });
+                  setUndoState(null);
+                }}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Button
+                label="Dismiss"
+                secondary
+                onPress={() => setUndoState(null)}
+              />
+            </View>
+          </Row>
+        </Card>
+      )}
       <Row>
         <Badge>LEVEL {Math.floor(state.xp / 100) + 1} TAMER</Badge>
         <Copy>{state.xp} XP ✦</Copy>
@@ -93,7 +123,7 @@ export default function Home() {
       <Sheet
         visible={settings}
         title="Demo controls"
-        onClose={() => setSettings(false)}
+        onClose={closeSettings}
       >
         {(["Sleepy", "Happy", "Hiding"] as const).map((mood) => (
           <Button
@@ -106,13 +136,31 @@ export default function Home() {
             }}
           />
         ))}
-        <Button
-          label="Reset all demo progress"
-          onPress={() => {
-            dispatch({ type: "reset" });
-            setSettings(false);
-          }}
-        />
+        {confirmReset ? (
+          <Card tint={c.peach}>
+            <Title>Reset all demo progress?</Title>
+            <Copy>
+              This clears your pets, eggs, XP, quests, and party. You can undo
+              right after.
+            </Copy>
+            <Button label="Cancel" onPress={() => setConfirmReset(false)} />
+            <Button
+              label="Yes, reset everything"
+              secondary
+              onPress={() => {
+                setUndoState(state);
+                dispatch({ type: "reset" });
+                closeSettings();
+              }}
+            />
+          </Card>
+        ) : (
+          <Button
+            label="Reset all demo progress…"
+            secondary
+            onPress={() => setConfirmReset(true)}
+          />
+        )}
       </Sheet>
     </Screen>
   );

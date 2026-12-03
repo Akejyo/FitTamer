@@ -513,9 +513,12 @@ function ProfileButton() {
 export function Screen({
   children,
   back = false,
+  title,
 }: {
   children: ReactNode;
   back?: boolean;
+  /** Short screen label for child screens that aren't a bottom tab. */
+  title?: string;
 }) {
   const path = usePathname();
   const { saveError, retrySave } = useDemo();
@@ -573,13 +576,21 @@ export function Screen({
               }
             />
           )}
+          {title && (
+            <Text accessibilityRole="header" style={s.screenTitle}>
+              {title}
+            </Text>
+          )}
           {saveError && <View style={{ gap: 8 }}><Copy>Progress isn’t saved. Keep this app open and retry.</Copy><Button label="Retry saving" secondary onPress={retrySave} /></View>}
           {children}
         </ScrollView>
         <View style={s.nav}>
           {nav.map((n) => {
+            // Child screens highlight their parent tab so users keep their place
             const active =
               path === n.href ||
+              (n.href === "/" && path === "/recharge") ||
+              (n.href === "/pets" && path === "/egg") ||
               (n.href === "/quests" && path === "/hunt") ||
               (n.href === "/party" && path === "/goal");
             return (
@@ -587,6 +598,7 @@ export function Screen({
                 key={n.href}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: active }}
+                aria-selected={active}
                 accessibilityLabel={n.label}
                 onPress={() => router.replace(n.href)}
                 style={[s.navItem, active && { backgroundColor: c.orangeLight }]}
@@ -637,6 +649,7 @@ export const s = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
   },
+  screenTitle: { color: c.ink, fontSize: 24, fontWeight: "800" },
   // 48x48 tap area (Material minimum) around the 38px visible circle
   touchTarget: {
     width: 48,
