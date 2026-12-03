@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Text } from "react-native";
+import { Text, TextInput, View } from "react-native";
+import { DemoTools } from "@/components/demo/demo-tools";
 import {
   Badge,
   Button,
@@ -12,11 +13,14 @@ import {
   Sheet,
   Title,
   c,
+  s,
 } from "@/components/demo/ui";
-import { partyMinutes, useDemo, weekLabel } from "@/state/demo";
+import { isGoalMinutes, partyMinutes, useDemo, weekLabel } from "@/state/demo";
 export default function Goal() {
   const { state, dispatch } = useDemo();
-  const [minutes, setMinutes] = useState(state.goal);
+  const [target, setTarget] = useState(String(state.goal));
+  const minutes = Number(target);
+  const validTarget = /^\d+$/.test(target) && isGoalMinutes(minutes);
   const [activity, setActivity] = useState(state.goalActivity);
   const [saved, setSaved] = useState(false);
   const [recap, setRecap] = useState(false);
@@ -28,7 +32,7 @@ export default function Goal() {
       activity: state.goalActivity,
       emoji: state.avatar,
     },
-    ...state.friends.filter((f) => state.party?.members.includes(f.name)).map(f => ({ ...f, minutes: f.activity === state.goalActivity ? f.minutes : 0, activity: state.goalActivity })),
+    ...state.friends.filter((f) => state.party?.members.includes(f.name)).map(f => ({ ...f, minutes: f.activity === state.goalActivity ? f.minutes : 0 })),
   ];
   const mvp = contributors.reduce(
     (best, f) => (f.minutes > best.minutes ? f : best),
@@ -60,27 +64,40 @@ export default function Goal() {
               <Button
                 label="−"
                 secondary
-                disabled={minutes <= 30 || state.evolved}
+                disabled={!validTarget || minutes <= 30 || state.evolved}
                 onPress={() => {
-                  setMinutes((v) => v - 30);
+                  setTarget(String(Math.max(30, minutes - 5)));
                   setSaved(false);
                 }}
               />
-              <Text style={{ fontSize: 36, fontWeight: "800", color: c.ink }}>
-                {minutes} min
-              </Text>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                <TextInput
+                  accessibilityLabel="Weekly goal minutes"
+                  value={target}
+                  onChangeText={(value) => { setTarget(value); setSaved(false); }}
+                  keyboardType="number-pad"
+                  inputMode="numeric"
+                  maxLength={3}
+                  editable={!state.evolved}
+                  selectTextOnFocus
+                  returnKeyType="done"
+                  style={[s.input, { width: 90, fontSize: 28, fontWeight: "800", textAlign: "center" }]}
+                />
+                <Text style={{ color: c.ink }}>min</Text>
+              </View>
               <Button
                 label="+"
                 secondary
-                disabled={minutes >= 300 || state.evolved}
+                disabled={!validTarget || minutes >= 300 || state.evolved}
                 onPress={() => {
-                  setMinutes((v) => v + 30);
+                  setTarget(String(Math.min(300, minutes + 5)));
                   setSaved(false);
                 }}
               />
             </Row>
+            <Copy muted>{validTarget ? "30–300 min · type any whole number" : "Enter a whole number from 30 to 300."}</Copy>
             <Copy muted>
-              Only {state.goalActivity.toLowerCase()} minutes count, including earlier this week. Resets Monday at 00:00 on this device.
+              Only {activity.toLowerCase()} minutes count, including earlier this week. Resets Monday at 00:00 on this device.
             </Copy>
             <Row>
               {["Walking", "Stretching"].map((a) => (
@@ -104,7 +121,7 @@ export default function Goal() {
                     ? "Goal saved ✓"
                     : "Set weekly goal"
               }
-              disabled={state.evolved}
+              disabled={state.evolved || !validTarget}
               onPress={() => {
                 dispatch({ type: "goal", minutes, activity });
                 setSaved(true);
@@ -129,7 +146,9 @@ export default function Goal() {
                 <Text style={{ fontSize: 26 }}>{f.emoji}</Text>
                 <Copy>{f.name}</Copy>
                 <Copy muted>
-                  {f.minutes} min · {f.activity}
+                  {f.activity === state.goalActivity
+                    ? `${f.minutes} min · ${f.activity}`
+                    : `${f.minutes} counted · ${f.activity} excluded`}
                 </Copy>
               </Row>
             ))}
@@ -140,8 +159,7 @@ export default function Goal() {
               onPress={() => setRecap(true)}
             />
           </Card>
-          <Card>
-            <Badge>DEMO TIME CONTROLS</Badge>
+          <DemoTools>
             <Copy muted>
               Advance your contribution to demonstrate shared growth. Friends’
               contributions are sample data.
@@ -163,7 +181,7 @@ export default function Goal() {
                 })
               }
             />
-          </Card>
+          </DemoTools>
           <Sheet
             visible={recap}
             title="Your week, together."

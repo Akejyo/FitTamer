@@ -294,7 +294,8 @@ export function demoReducer(s: State, a: Action): State {
     case "hatchParty":
       return s.party ? { ...s, party: { ...s.party, hatched: true } } : s;
     case "goal":
-      return s.evolved ? s : { ...s, goal: a.minutes, goalActivity: a.activity };
+      return s.evolved || !isGoalMinutes(a.minutes) || !["Walking", "Stretching"].includes(a.activity)
+        ? s : { ...s, goal: a.minutes, goalActivity: a.activity };
     case "move":
       return { ...s, minutes: s.minutes + a.minutes, weeklyMinutes: addMinutes(s, a.activity ?? s.goalActivity, a.minutes) };
     case "evolve":
@@ -324,6 +325,9 @@ export function demoReducer(s: State, a: Action): State {
 }
 export function today() {
   return new Date().toLocaleDateString("en-CA");
+}
+export function isGoalMinutes(value: number) {
+  return Number.isInteger(value) && value >= 30 && value <= 300;
 }
 function addPetXp(s: State, xp: number) {
   return { ...s.petXp, [s.activePet]: (s.petXp[s.activePet] ?? 0) + xp };

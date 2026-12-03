@@ -480,6 +480,11 @@ function ProfileButton() {
               )}
             </Card>
             <Button
+              label="How this demo works"
+              secondary
+              onPress={() => { close(); router.push("/help"); }}
+            />
+            <Button
               label="← Back to profile"
               secondary
               onPress={() => {
