@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Text } from "react-native";
+import { Text, View } from "react-native";
 import { useDemo, type HuntMode } from "@/state/demo";
 import { Button, Copy, Field, Row, Sheet } from "./ui";
 function FriendPickerContent({
@@ -36,34 +36,42 @@ function FriendPickerContent({
         onChangeText={setQuery}
       />
       {hunt && (
-        <Row>
-          {(["Join hunt", "Watch & cheer"] as const).map((m) => (
-            <Button
-              key={m}
-              label={`${mode === m ? "✓ " : ""}${m}`}
-              secondary={mode !== m}
-              onPress={() => setMode(m)}
-            />
-          ))}
-        </Row>
+        <View accessibilityRole="radiogroup" accessibilityLabel="Hunt mode">
+          <Copy muted>How should friends take part? (choose one)</Copy>
+          <Row>
+            {(["Join hunt", "Watch & cheer"] as const).map((m) => (
+              <Button
+                key={m}
+                role="radio"
+                checked={mode === m}
+                label={`${mode === m ? "◉" : "○"} ${m}`}
+                secondary={mode !== m}
+                onPress={() => setMode(m)}
+              />
+            ))}
+          </Row>
+        </View>
       )}
-      {filtered.map((f) => (
-        <Row key={f.name}>
-          <Text style={{ fontSize: 30 }}>{f.emoji}</Text>
-          <Copy>{f.name}</Copy>
-          <Button
-            secondary
-            label={draft.includes(f.name) ? "✓ Added" : "+ Add"}
-            onPress={() =>
-              setDraft(
-                draft.includes(f.name)
-                  ? draft.filter((n) => n !== f.name)
-                  : [...draft, f.name],
-              )
-            }
-          />
-        </Row>
-      ))}
+      {hunt && <Copy muted>Friends to invite (choose any)</Copy>}
+      {filtered.map((f) => {
+        const on = draft.includes(f.name);
+        return (
+          <Row key={f.name}>
+            <Text style={{ fontSize: 30 }}>{f.emoji}</Text>
+            <Copy>{f.name}</Copy>
+            <Button
+              secondary
+              role="checkbox"
+              checked={on}
+              a11yLabel={f.name}
+              label={on ? "☑ Added" : "☐ Add"}
+              onPress={() =>
+                setDraft(on ? draft.filter((n) => n !== f.name) : [...draft, f.name])
+              }
+            />
+          </Row>
+        );
+      })}
       {filtered.length === 0 && (
         <Copy>No friends found.</Copy>
       )}

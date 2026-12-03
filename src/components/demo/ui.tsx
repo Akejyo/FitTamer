@@ -69,18 +69,27 @@ export function Button({
   secondary = false,
   disabled = false,
   icon,
+  role = "button",
+  checked,
+  a11yLabel,
 }: {
   label: string;
   onPress: () => void;
   secondary?: boolean;
   disabled?: boolean;
   icon?: SymbolViewProps["name"];
+  /** Use "checkbox" / "radio" for selection controls so their state is announced. */
+  role?: "button" | "checkbox" | "radio";
+  checked?: boolean;
+  a11yLabel?: string;
 }) {
   const color = secondary ? c.ink : s.buttonText.color;
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={role}
       accessibilityState={{ disabled }}
+      aria-checked={checked}
+      accessibilityLabel={a11yLabel}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
