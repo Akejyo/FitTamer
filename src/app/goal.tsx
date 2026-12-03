@@ -13,22 +13,22 @@ import {
   Title,
   c,
 } from "@/components/demo/ui";
-import { partyMinutes, useDemo } from "@/state/demo";
+import { partyMinutes, useDemo, weekLabel } from "@/state/demo";
 export default function Goal() {
   const { state, dispatch } = useDemo();
   const [minutes, setMinutes] = useState(state.goal);
-  const [activity, setActivity] = useState(state.activity);
+  const [activity, setActivity] = useState(state.goalActivity);
   const [saved, setSaved] = useState(false);
   const [recap, setRecap] = useState(false);
   const total = partyMinutes(state);
   const contributors = [
     {
       name: `${state.username} (you)`,
-      minutes: state.minutes,
-      activity: state.activity,
+      minutes: state.weeklyMinutes[state.goalActivity] ?? 0,
+      activity: state.goalActivity,
       emoji: state.avatar,
     },
-    ...state.friends.filter((f) => state.party?.members.includes(f.name)),
+    ...state.friends.filter((f) => state.party?.members.includes(f.name)).map(f => ({ ...f, minutes: f.activity === state.goalActivity ? f.minutes : 0, activity: state.goalActivity })),
   ];
   const mvp = contributors.reduce(
     (best, f) => (f.minutes > best.minutes ? f : best),
@@ -53,7 +53,8 @@ export default function Goal() {
       ) : (
         <>
           <Card>
-            <Badge>THIS WEEK’S LITTLE CHALLENGE</Badge>
+            <Badge>WEEKLY GOAL</Badge>
+            <Copy>{weekLabel(state.weekStart)}</Copy>
             <Title>How much shall we move?</Title>
             <Row>
               <Button
@@ -79,7 +80,7 @@ export default function Goal() {
               />
             </Row>
             <Copy muted>
-              Shared across your whole party. Small steps count.
+              Only {state.goalActivity.toLowerCase()} minutes count, including earlier this week. Resets Monday at 00:00 on this device.
             </Copy>
             <Row>
               {["Walking", "Stretching"].map((a) => (
@@ -113,15 +114,16 @@ export default function Goal() {
           <Card tint={c.tint}>
             <Row>
               <Title>Growing Ember together</Title>
-              <Badge>LEVEL {state.evolved ? 2 : 1}</Badge>
+              <Badge>LEVEL {state.partyLevel}</Badge>
             </Row>
             <Text style={{ fontSize: 80, textAlign: "center" }}>
               {state.evolved ? "🦊✨" : "🦊"}
             </Text>
             <Progress
               value={Math.min(100, (total / state.goal) * 100)}
-              label={`${total} of ${state.goal} minutes`}
+              label={`${total} of ${state.goal} ${state.goalActivity.toLowerCase()} minutes`}
             />
+            <Title>{state.goalActivity} contributions</Title>
             {contributors.map((f) => (
               <Row key={f.name}>
                 <Text style={{ fontSize: 26 }}>{f.emoji}</Text>
@@ -131,6 +133,7 @@ export default function Goal() {
                 </Copy>
               </Row>
             ))}
+            <Copy muted>Your movement: {Object.entries(state.weeklyMinutes).map(([type, amount]) => `${type} ${amount} min`).join(" · ") || "No movement recorded this week"}</Copy>
             <Button
               label="View weekly recap →"
               secondary
@@ -166,6 +169,7 @@ export default function Goal() {
             title="Your week, together."
             onClose={() => setRecap(false)}
           >
+            <Copy>{weekLabel(state.weekStart)} · {state.goalActivity}</Copy>
             <Badge>
               {total >= state.goal ? "GOAL COMPLETE ✨" : "STILL GROWING 🌱"}
             </Badge>
@@ -184,7 +188,7 @@ export default function Goal() {
             <Button
               label={
                 state.evolved
-                  ? "Ember reached level 2 ✓"
+                  ? `Ember reached level ${state.partyLevel} ✓`
                   : "Evolve Ember · +100 XP"
               }
               disabled={total < state.goal || state.evolved}
@@ -192,7 +196,7 @@ export default function Goal() {
             />
             {state.evolved && (
               <Card tint={c.lime}>
-                <Title>Party level 1 → 2</Title>
+                <Title>Party level {state.partyLevel - 1} → {state.partyLevel}</Title>
                 <Copy>You did this together. +100 XP collected!</Copy>
               </Card>
             )}

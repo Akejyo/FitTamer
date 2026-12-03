@@ -7,7 +7,7 @@ const path = require('node:path');
 const ts = require('typescript');
 
 // Execute the actual reducer without a native renderer or a second test runner.
-const filename = path.resolve(__dirname, '../src/state/demo.tsx');
+const filename = path.resolve(__dirname, '../src/state/model.ts');
 const compiled = ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
 }).outputText;
@@ -74,4 +74,88 @@ test('XP goes to the active pet and hatching records a hatch date', () => {
   assert.equal(state.petXp.panda, 170);
   assert.equal(exportsObject.petLevel(170).level, 2);
   assert.equal(exportsObject.petEnjoys('fox', 'Jumping jacks'), true);
+});
+
+test('saved progress round-trips without losing earned rewards or an active hunt', () => {
+  let state = reduce(fresh(), { type: 'quest', id: 'library', xp: 50 });
+  state = reduce(state, { type: 'huntStart' });
+  state = reduce(state, { type: 'huntStep' });
+  state = reduce(state, { type: 'huntInvite', members: ['Ben'], mode: 'Watch & cheer' });
+  const restored = exportsObject.restoreState(exportsObject.serializeState(state));
+  assert.equal(restored.xp, 170);
+  assert.equal(restored.eggs, 1);
+  assert.equal(restored.hunt.step, 1);
+  assert.equal(restored.hunt.invited.join(','), 'Ben');
+  assert.equal(restored.hunt.mode, 'Watch & cheer');
+  assert.equal(restored.hunt.started, true);
+});
+test('corrupt or incompatible storage is rejected instead of silently resetting', () => {
+  assert.throws(() => exportsObject.restoreState('broken json'));
+  assert.throws(() => exportsObject.restoreState('{"version":2,"state":{}}'));
+  const state = fresh();
+  state.hunt.step = 99;
+  assert.throws(() => exportsObject.restoreState(exportsObject.serializeState(state)));
+  assert.equal(exportsObject.restoreState(null).xp, 120);
+});
+test('weekly rollover clears only weekly contributions and preserves earned progression', () => {
+  let state = reduce(fresh(), { type: 'party', name: 'Owls', logo: '🌙', members: ['Ben'] });
+  state = reduce(state, { type: 'hatchParty' });
+  state = reduce(state, { type: 'move', minutes: 90 });
+  state = reduce(state, { type: 'evolve' });
+  const [y,m,d] = state.weekStart.split('-').map(Number);
+  const nextWeek = exportsObject.rollWeek(state, new Date(y,m-1,d+7));
+  assert.equal(nextWeek.minutes, 90);
+  assert.equal(nextWeek.xp, state.xp);
+  assert.equal(nextWeek.partyLevel, 2);
+  assert.equal(nextWeek.evolved, false);
+  assert.equal(partyMinutes(nextWeek), 0);
+  assert.equal(nextWeek.party.name, 'Owls');
+  assert.equal(exportsObject.rollWeek(nextWeek, new Date(y,m-1,d+8)), nextWeek);
+});
+test('changing goal activity does not rewrite preferences or movement history', () => {
+  let state = reduce(fresh(), { type: 'party', name: 'Owls', logo: '🌙', members: ['Ben', 'Priya'] });
+  state = reduce(state, { type: 'recharge', activity: 'Stretching', minutes: 1, xp: 5, energy: 30 });
+  state = reduce(state, { type: 'move', activity: 'Walking', minutes: 10 });
+  assert.equal(partyMinutes(state), 32);
+  state = reduce(state, { type: 'goal', activity: 'Stretching', minutes: 60 });
+  assert.equal(partyMinutes(state), 19);
+  assert.equal(state.activity, 'Walking');
+  assert.equal(state.weeklyMinutes.Walking, 10);
+  assert.equal(state.weeklyMinutes.Stretching, 1);
+  assert.equal(state.friends[0].activity, 'Walking');
+});
+test('ending a hunt is explicit and prevents stale progress steps', () => {
+  let state = reduce(fresh(), { type: 'huntStart' });
+  state = reduce(state, { type: 'huntStep' });
+  state = reduce(state, { type: 'huntInvite', members: ['Ben'], mode: 'Join hunt' });
+  state = reduce(state, { type: 'huntEnd' });
+  assert.equal(state.hunt.started, false);
+  assert.equal(state.hunt.step, 0);
+  assert.equal(state.hunt.invited.length, 0);
+  assert.equal(state.mood, 'Happy');
+  assert.equal(reduce(state, { type: 'huntStep' }), state);
+});
+test('slow storage writes cannot overwrite newer saved progress', async () => {
+  const writes = [];
+  let release;
+  const save = exportsObject.createSaveQueue(async value => {
+    if (value === 'old') await new Promise(resolve => { release = resolve; });
+    writes.push(value);
+  });
+  const old = save('old');
+  const latest = save('latest');
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(writes.length, 0);
+  release();
+  await Promise.all([old, latest]);
+  assert.equal(writes.join(','), 'old,latest');
+});
+test('a failed storage write does not block a later retry', async () => {
+  let calls = 0;
+  const save = exportsObject.createSaveQueue(async () => {
+    if (++calls === 1) throw new Error('Disk unavailable');
+  });
+  await assert.rejects(save('first'));
+  await save('retry');
+  assert.equal(calls, 2);
 });
