@@ -13,6 +13,7 @@ import {
   c,
 } from "@/components/demo/ui";
 import { ENJOY_BONUS, petEnjoys, pets, today, useDemo } from "@/state/demo";
+import { DemoTools } from "@/components/demo/demo-tools";
 const activities = [
   {
     name: "Jumping jacks",
@@ -148,11 +149,6 @@ export default function Recharge() {
             />
           </Card>
           <Button
-            label="Demo: skip timer"
-            secondary
-            onPress={() => setRemaining(0)}
-          />
-          <Button
             label="Choose another activity"
             secondary
             onPress={() => {
@@ -161,6 +157,14 @@ export default function Recharge() {
               setPaused(false);
             }}
           />
+          <DemoTools>
+            <Copy muted>Simulates one completed minute and its rewards.</Copy>
+            <Button
+              label="Skip timer"
+              secondary
+              onPress={() => setRemaining(0)}
+            />
+          </DemoTools>
         </>
       ) : (
         <>

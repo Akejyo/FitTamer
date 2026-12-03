@@ -159,3 +159,14 @@ test('a failed storage write does not block a later retry', async () => {
   await save('retry');
   assert.equal(calls, 2);
 });
+
+test('custom weekly targets accept 45 minutes and reject invalid amounts', () => {
+  const state = fresh();
+  const custom = reduce(state, { type: 'goal', minutes: 45, activity: 'Walking' });
+  assert.equal(custom.goal, 45);
+  assert.equal(exportsObject.restoreState(exportsObject.serializeState(custom)).goal, 45);
+  for (const minutes of [0, 29, 301, 45.5, NaN, Infinity]) {
+    assert.equal(reduce(custom, { type: 'goal', minutes, activity: 'Walking' }), custom);
+  }
+  assert.equal(reduce(custom, { type: 'goal', minutes: 45, activity: 'Running' }), custom);
+});

@@ -19,11 +19,12 @@ Then use Expo’s terminal options for your device. The existing project uses SD
 
 ## Presentation walkthrough
 
-1. **Recharge:** Home starts with a sleepy Panda. Choose Recharge, select an activity, pause/resume the one-minute guide or use **Demo: skip timer**, then collect rewards. Home’s mood, energy, and XP update. Panda’s favorite planks grant bonus XP.
+1. **Recharge:** Recharge stays available on Home at every energy level. Select an activity, pause/resume the one-minute guide, then collect rewards. For presentations, expand **Demo tools → Skip timer**. Home’s mood, energy, and XP update. Panda’s favorite planks grant bonus XP.
 2. **Pet hunt:** Start a hunt, invite demo friends to join or watch, and use **Demo: keep walking** three times. The hint changes from cold to hot. Catch the pet, review rewards, and optionally open the share action. A hunt grants rewards once per saved demo.
 3. **Collection:** Finish a quest or hunt to earn an egg. Hatch and claim it, then view and select the new companion in Pets. Three companions are included, and the collection counter and grid show that actual total.
-4. **Party:** Create a named party, choose a logo, add friends, and hatch the shared egg. Open Weekly Goal, choose a movement type and 30–300 shared minutes, and save. Demo time controls advance contributions. Complete the goal and evolve Ember from the recap to collect that week’s one-time XP reward.
+4. **Party:** Create a named party, choose a logo, add friends, and hatch the shared egg. Open Weekly Goal, choose a movement type and enter any whole-minute target from 30–300 (or adjust by five minutes), then save. Expand **Demo tools** to simulate contributions. Complete the goal and evolve Ember from the recap to collect that week’s one-time XP reward.
 5. **Reset:** Home → Demo controls → Reset all demo progress. You can also switch the Home pet between sleepy, happy, and hiding states.
+6. **Help:** Home or Profile → Settings → How this demo works explains saving, movement credit, simulation, and weekly resets.
 
 ## Pages and code
 
