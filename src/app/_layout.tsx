@@ -12,7 +12,13 @@ export default function RootLayout() {
             headerShown: false,
             contentStyle: { backgroundColor: "#121821" },
           }}
-        />
+        >
+          {/* Bottom-nav tabs switch instantly instead of sliding */}
+          <Stack.Screen name="index" options={{ animation: "none" }} />
+          <Stack.Screen name="pets" options={{ animation: "none" }} />
+          <Stack.Screen name="quests" options={{ animation: "none" }} />
+          <Stack.Screen name="party" options={{ animation: "none" }} />
+        </Stack>
       </DemoProvider>
     </SafeAreaProvider>
   );

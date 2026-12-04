@@ -16,7 +16,7 @@ export default function Egg() {
   const [hatched, setHatched] = useState(false);
   const next = pets.find((p) => !state.unlocked.includes(p.id));
   return (
-    <Screen back>
+    <Screen back title="Hatch an egg">
       <Card tint={c.peach}>
         {state.eggs < 1 ? (
           <>

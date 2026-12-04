@@ -69,18 +69,27 @@ export function Button({
   secondary = false,
   disabled = false,
   icon,
+  role = "button",
+  checked,
+  a11yLabel,
 }: {
   label: string;
   onPress: () => void;
   secondary?: boolean;
   disabled?: boolean;
   icon?: SymbolViewProps["name"];
+  /** Use "checkbox" / "radio" for selection controls so their state is announced. */
+  role?: "button" | "checkbox" | "radio";
+  checked?: boolean;
+  a11yLabel?: string;
 }) {
   const color = secondary ? c.ink : s.buttonText.color;
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={role}
       accessibilityState={{ disabled }}
+      aria-checked={checked}
+      accessibilityLabel={a11yLabel}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
@@ -314,9 +323,11 @@ function ProfileButton() {
         accessibilityRole="button"
         accessibilityLabel="Open profile"
         onPress={() => setOpen(true)}
-        style={s.avatar}
+        style={s.touchTarget}
       >
-        <Text style={{ fontSize: 20 }}>{state.avatar}</Text>
+        <View style={s.avatar}>
+          <Text style={{ fontSize: 20 }}>{state.avatar}</Text>
+        </View>
       </Pressable>
       <Sheet
         visible={open}
@@ -502,9 +513,12 @@ function ProfileButton() {
 export function Screen({
   children,
   back = false,
+  title,
 }: {
   children: ReactNode;
   back?: boolean;
+  /** Short screen label for child screens that aren't a bottom tab. */
+  title?: string;
 }) {
   const path = usePathname();
   const { saveError, retrySave } = useDemo();
@@ -527,16 +541,20 @@ export function Screen({
                 accessibilityRole="button"
                 accessibilityLabel="Friends"
                 onPress={() => router.push("/friends")}
-                style={[
-                  s.avatar,
-                  path === "/friends" && { backgroundColor: c.orangeLight },
-                ]}
+                style={s.touchTarget}
               >
-                <SymbolView
-                  name={{ ios: "person.2.fill", android: "people", web: "people" }}
-                  size={20}
-                  tintColor={c.ink}
-                />
+                <View
+                  style={[
+                    s.avatar,
+                    path === "/friends" && { backgroundColor: c.orangeLight },
+                  ]}
+                >
+                  <SymbolView
+                    name={{ ios: "person.2.fill", android: "people", web: "people" }}
+                    size={20}
+                    tintColor={c.ink}
+                  />
+                </View>
               </Pressable>
               <ProfileButton />
             </View>
@@ -558,13 +576,21 @@ export function Screen({
               }
             />
           )}
+          {title && (
+            <Text accessibilityRole="header" style={s.screenTitle}>
+              {title}
+            </Text>
+          )}
           {saveError && <View style={{ gap: 8 }}><Copy>Progress isn’t saved. Keep this app open and retry.</Copy><Button label="Retry saving" secondary onPress={retrySave} /></View>}
           {children}
         </ScrollView>
         <View style={s.nav}>
           {nav.map((n) => {
+            // Child screens highlight their parent tab so users keep their place
             const active =
               path === n.href ||
+              (n.href === "/" && path === "/recharge") ||
+              (n.href === "/pets" && path === "/egg") ||
               (n.href === "/quests" && path === "/hunt") ||
               (n.href === "/party" && path === "/goal");
             return (
@@ -572,6 +598,7 @@ export function Screen({
                 key={n.href}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: active }}
+                aria-selected={active}
                 accessibilityLabel={n.label}
                 onPress={() => router.replace(n.href)}
                 style={[s.navItem, active && { backgroundColor: c.orangeLight }]}
@@ -621,6 +648,14 @@ export const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
+  },
+  screenTitle: { color: c.ink, fontSize: 24, fontWeight: "800" },
+  // 48x48 tap area (Material minimum) around the 38px visible circle
+  touchTarget: {
+    width: 48,
+    height: 48,
+    alignItems: "center",
+    justifyContent: "center",
   },
   avatar: {
     width: 38,

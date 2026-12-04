@@ -89,7 +89,7 @@ export default function Recharge() {
     setDone(true);
   }
   return (
-    <Screen back>
+    <Screen back title="Recharge">
       {done ? (
         <Card tint={c.lime}>
           <Text style={{ fontSize: 80, textAlign: "center" }}>
