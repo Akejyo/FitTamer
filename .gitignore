@@ -45,3 +45,4 @@ example
 .vscode
 
 output/evaluation/*.zip
+output/presentation/
